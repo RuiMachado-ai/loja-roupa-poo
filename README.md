@@ -1,7 +1,7 @@
 # loja-roupa-poo
 UBI - POO 2026/2027 - Trabalho Prático: Sistema de Gestão de Loja de Vestuário (Java, Maven, JUnit 5)
 
-**Grupo:** João Vitor Silva · Rui Machado · Marcus
+**Grupo:** João Vitor Silva · Rui Machado · Marcus Fernandes
 
 ## Requisitos
 - Java 17 ou superior
