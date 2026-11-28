@@ -1,0 +1,19 @@
+# Maven
+target/
+
+# Ficheiros de dados gerados pela aplicacao
+*.dat
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+out/
+
+# Sistema
+.DS_Store
+Thumbs.db
