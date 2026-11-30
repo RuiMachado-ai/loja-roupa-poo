@@ -1,16 +1,18 @@
 package loja;
 
+import loja.ui.Consola;
+import loja.ui.MenuPrincipal;
+
 /**
  * Ponto de entrada da aplicação de gestão da loja de vestuário.
  * <p>
- * Nesta fase apenas confirma que o projeto compila e que o {@code .jar}
- * executa. O menu principal será ligado aos menus de cada módulo mais tarde.
+ * Arranca o menu principal em modo texto (CLI).
  * </p>
  *
  * @author João Vitor Silva
  * @author Rui Machado
  * @author Marcus
- * @version 1.0
+ * @version 1.1
  * @since 2026
  */
 public class Main {
@@ -27,6 +29,11 @@ public class Main {
      * @param args argumentos da linha de comando (não utilizados)
      */
     public static void main(String[] args) {
-        System.out.println("Loja de Vestuário - versão 1.0");
+        System.out.println("Loja de Vestuário - versão 1.1");
+        try {
+            new MenuPrincipal(new Consola()).executar();
+        } catch (IllegalStateException e) {
+            System.out.println("\nEntrada terminada. Adeus!");
+        }
     }
 }

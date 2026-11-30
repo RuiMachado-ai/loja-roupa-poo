@@ -1,0 +1,44 @@
+package loja.ui;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.Scanner;
+
+import org.junit.jupiter.api.Test;
+
+/**
+ * Testes unitários do {@link MenuPrincipal}, simulando o que o utilizador escreve.
+ */
+class MenuPrincipalTest {
+
+    /**
+     * Cria uma consola que lê as linhas dadas, como se fossem escritas no teclado.
+     *
+     * @param linhas linhas que o "utilizador" escreve
+     * @return a consola de teste
+     */
+    private Consola consolaCom(String... linhas) {
+        return new Consola(new Scanner(String.join("\n", linhas) + "\n"));
+    }
+
+    @Test
+    void sairTerminaOMenu() {
+        MenuPrincipal menu = new MenuPrincipal(consolaCom("0"));
+        assertDoesNotThrow(menu::executar);
+    }
+
+    @Test
+    void modulosEmDesenvolvimentoVoltamAoMenu() {
+        MenuPrincipal menu = new MenuPrincipal(consolaCom("2", "3", "4", "5", "0"));
+        assertDoesNotThrow(menu::executar);
+    }
+
+    @Test
+    void clientesGuardaNaListaDoMenuPrincipal() {
+        MenuPrincipal menu = new MenuPrincipal(
+                consolaCom("1", "1", "Ana", "123456789", "", "", "0", "0"));
+        menu.executar();
+        assertEquals(1, menu.getClientes().size());
+    }
+}
