@@ -102,6 +102,3 @@ Este documento descreve os requisitos da aplicação de ponto de venda (POS) e g
 
 ---
 
-## 4. Por definir com a docente
-- Se é preciso distinguir perfis de utilizador (gerente / funcionário).
-- Se as vendas online e na loja física têm regras diferentes.
