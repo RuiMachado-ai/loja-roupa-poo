@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import loja.cliente.Cliente;
+import loja.produto.Produto;
 
 /**
  * Menu principal da aplicação em modo texto.
@@ -13,7 +14,7 @@ import loja.cliente.Cliente;
  * </p>
  *
  * @author Rui Machado
- * @version 1.0
+ * @version 1.1
  * @since 2026
  */
 public class MenuPrincipal {
@@ -23,6 +24,9 @@ public class MenuPrincipal {
 
     /** Clientes registados (em memória, por agora). */
     private final List<Cliente> clientes = new ArrayList<>();
+
+    /** Produtos registados (em memória, por agora). */
+    private final List<Produto> produtos = new ArrayList<>();
 
     /**
      * Cria o menu principal.
@@ -43,6 +47,15 @@ public class MenuPrincipal {
     }
 
     /**
+     * Obtém a lista de produtos registados.
+     *
+     * @return a lista de produtos
+     */
+    public List<Produto> getProdutos() {
+        return produtos;
+    }
+
+    /**
      * Mostra o menu e trata as opções até o utilizador escolher sair.
      */
     public void executar() {
@@ -58,7 +71,7 @@ public class MenuPrincipal {
             opcao = consola.lerInt("Opção: ", 0, 5);
             switch (opcao) {
                 case 1 -> new MenuClientes(consola, clientes).executar();
-                case 2 -> emDesenvolvimento("Produtos");
+                case 2 -> new MenuProdutos(consola, produtos).executar();
                 case 3 -> emDesenvolvimento("Stock");
                 case 4 -> emDesenvolvimento("Encomendas");
                 case 5 -> emDesenvolvimento("Relatórios");

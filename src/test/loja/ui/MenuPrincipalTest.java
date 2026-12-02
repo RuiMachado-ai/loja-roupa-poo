@@ -30,7 +30,7 @@ class MenuPrincipalTest {
 
     @Test
     void modulosEmDesenvolvimentoVoltamAoMenu() {
-        MenuPrincipal menu = new MenuPrincipal(consolaCom("2", "3", "4", "5", "0"));
+        MenuPrincipal menu = new MenuPrincipal(consolaCom("3", "4", "5", "0"));
         assertDoesNotThrow(menu::executar);
     }
 
@@ -40,5 +40,13 @@ class MenuPrincipalTest {
                 consolaCom("1", "1", "Ana", "123456789", "", "", "0", "0"));
         menu.executar();
         assertEquals(1, menu.getClientes().size());
+    }
+
+    @Test
+    void produtosGuardaNaListaDoMenuPrincipal() {
+        MenuPrincipal menu = new MenuPrincipal(consolaCom("2", "1", "1", "CAM-1", "Básica",
+                "Branco", "M", "20", "4", "Inverno", "2026", "4", "0", "0"));
+        menu.executar();
+        assertEquals(1, menu.getProdutos().size());
     }
 }
