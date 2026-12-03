@@ -7,16 +7,19 @@ import java.util.List;
 /**
  * Cliente da loja de vestuário.
  * <p>
- * <b>HERANÇA</b> - estende {@link Pessoa} e acrescenta a lista de moradas.
- * Um cliente pode ter várias moradas (casa, trabalho...); a primeira é a
- * morada principal.
+ * <b>HERANÇA</b> - estende {@link Pessoa} e acrescenta moradas, pontos de
+ * fidelização e preferências de estilo. Um cliente pode ter várias moradas
+ * (casa, trabalho...); a primeira é a morada principal.
  * </p>
  *
  * @author Rui Machado
- * @version 1.0
+ * @author Marcus
+ * @version 1.1
  * @since 2026
  * @see Pessoa
  * @see Morada
+ * @see NivelFidelizacao
+ * @see Preferencias
  */
 public class Cliente extends Pessoa {
 
@@ -25,6 +28,12 @@ public class Cliente extends Pessoa {
 
     /** Moradas do cliente; a primeira é a principal. */
     private final List<Morada> moradas = new ArrayList<>();
+
+    /** Pontos de fidelização acumulados. */
+    private int pontos;
+
+    /** Preferências de estilo do cliente. */
+    private final Preferencias preferencias = new Preferencias();
 
     /**
      * Cria um cliente com todos os dados de contacto.
@@ -62,6 +71,8 @@ public class Cliente extends Pessoa {
     public String getTipo() {
         return "Cliente";
     }
+
+    // ═══════════════════════ MORADAS ═══════════════════════
 
     /**
      * Adiciona uma morada já criada.
@@ -127,14 +138,75 @@ public class Cliente extends Pessoa {
         return moradas.isEmpty() ? null : moradas.get(0);
     }
 
+    // ═══════════════════════ FIDELIZAÇÃO ═══════════════════════
+
     /**
-     * <b>OVERRIDING</b> - acrescenta a morada principal ao texto da {@link Pessoa}.
+     * Obtém os pontos de fidelização.
+     *
+     * @return os pontos acumulados
+     */
+    public int getPontos() {
+        return pontos;
+    }
+
+    /**
+     * Soma pontos de fidelização (ex: após uma compra).
+     *
+     * @param quantidade pontos a somar (maior que zero)
+     * @throws IllegalArgumentException se a quantidade não for positiva
+     */
+    public void adicionarPontos(int quantidade) {
+        if (quantidade <= 0) {
+            throw new IllegalArgumentException("Os pontos a adicionar têm de ser positivos.");
+        }
+        pontos += quantidade;
+    }
+
+    /**
+     * Gasta pontos de fidelização.
+     *
+     * @param quantidade pontos a gastar (maior que zero)
+     * @throws IllegalArgumentException se a quantidade não for positiva
+     *                                  ou se o cliente não tiver pontos suficientes
+     */
+    public void usarPontos(int quantidade) {
+        if (quantidade <= 0) {
+            throw new IllegalArgumentException("Os pontos a usar têm de ser positivos.");
+        }
+        if (quantidade > pontos) {
+            throw new IllegalArgumentException("Pontos insuficientes: tem " + pontos + ".");
+        }
+        pontos -= quantidade;
+    }
+
+    /**
+     * Obtém o nível de fidelização atual, calculado a partir dos pontos.
+     *
+     * @return o nível de fidelização
+     */
+    public NivelFidelizacao getNivel() {
+        return NivelFidelizacao.paraPontos(pontos);
+    }
+
+    /**
+     * Obtém as preferências de estilo (podem ser alteradas diretamente).
+     *
+     * @return as preferências do cliente
+     */
+    public Preferencias getPreferencias() {
+        return preferencias;
+    }
+
+    /**
+     * <b>OVERRIDING</b> - acrescenta morada principal, nível e pontos ao
+     * texto da {@link Pessoa}.
      *
      * @return dados do cliente numa linha
      */
     @Override
     public String toString() {
         Morada principal = getMoradaPrincipal();
-        return super.toString() + " | Morada: " + (principal == null ? "-" : principal);
+        return super.toString() + " | Morada: " + (principal == null ? "-" : principal)
+                + " | " + getNivel() + " (" + pontos + " pts)";
     }
 }
