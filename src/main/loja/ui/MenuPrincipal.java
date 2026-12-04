@@ -9,13 +9,13 @@ import loja.produto.Produto;
 /**
  * Menu principal da aplicação em modo texto.
  * <p>
- * Liga os menus de cada módulo. Os módulos que ainda não estão prontos mostram
- * apenas uma mensagem e serão ligados à medida que forem sendo acrescentados.
- * Os dados vivem num {@link DadosLoja}, que o {@code Main} guarda em ficheiro.
+ * Liga os menus de cada módulo: clientes, produtos, stock, encomendas e
+ * relatórios. Os dados vivem num {@link DadosLoja}, que o {@code Main}
+ * guarda em ficheiro.
  * </p>
  *
  * @author Rui Machado
- * @version 1.3
+ * @version 1.4
  * @since 2026
  */
 public class MenuPrincipal {
@@ -98,18 +98,9 @@ public class MenuPrincipal {
                 case 2 -> new MenuProdutos(consola, getProdutos()).executar();
                 case 3 -> new MenuStock(consola, dados).executar();
                 case 4 -> new MenuEncomendas(consola, dados).executar();
-                case 5 -> emDesenvolvimento("Relatórios");
+                case 5 -> new MenuRelatorios(consola, dados).executar();
                 default -> System.out.println("Até à próxima!");
             }
         } while (opcao != 0);
-    }
-
-    /**
-     * Informa que um módulo ainda não está disponível.
-     *
-     * @param modulo nome do módulo
-     */
-    private void emDesenvolvimento(String modulo) {
-        System.out.println("O módulo " + modulo + " ainda está em desenvolvimento.");
     }
 }
