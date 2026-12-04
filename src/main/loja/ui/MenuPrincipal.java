@@ -1,9 +1,9 @@
 package loja.ui;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import loja.cliente.Cliente;
+import loja.persistencia.DadosLoja;
 import loja.produto.Produto;
 
 /**
@@ -11,10 +11,11 @@ import loja.produto.Produto;
  * <p>
  * Liga os menus de cada módulo. Os módulos que ainda não estão prontos mostram
  * apenas uma mensagem e serão ligados à medida que forem sendo acrescentados.
+ * Os dados vivem num {@link DadosLoja}, que o {@code Main} guarda em ficheiro.
  * </p>
  *
  * @author Rui Machado
- * @version 1.1
+ * @version 1.2
  * @since 2026
  */
 public class MenuPrincipal {
@@ -22,19 +23,42 @@ public class MenuPrincipal {
     /** Leitura de dados do teclado. */
     private final Consola consola;
 
-    /** Clientes registados (em memória, por agora). */
-    private final List<Cliente> clientes = new ArrayList<>();
-
-    /** Produtos registados (em memória, por agora). */
-    private final List<Produto> produtos = new ArrayList<>();
+    /** Dados da loja (clientes, produtos...). */
+    private final DadosLoja dados;
 
     /**
-     * Cria o menu principal.
+     * Cria o menu principal com dados vazios.
+     * <p>
+     * <b>OVERLOADING 1/2</b> (construtor).
+     * </p>
      *
      * @param consola consola de onde se leem as opções
      */
     public MenuPrincipal(Consola consola) {
+        this(consola, new DadosLoja());
+    }
+
+    /**
+     * Cria o menu principal com dados já existentes (ex: carregados do ficheiro).
+     * <p>
+     * <b>OVERLOADING 2/2</b> (construtor).
+     * </p>
+     *
+     * @param consola consola de onde se leem as opções
+     * @param dados   os dados da loja
+     */
+    public MenuPrincipal(Consola consola, DadosLoja dados) {
         this.consola = consola;
+        this.dados = dados;
+    }
+
+    /**
+     * Obtém os dados da loja.
+     *
+     * @return os dados da loja
+     */
+    public DadosLoja getDados() {
+        return dados;
     }
 
     /**
@@ -43,7 +67,7 @@ public class MenuPrincipal {
      * @return a lista de clientes
      */
     public List<Cliente> getClientes() {
-        return clientes;
+        return dados.getClientes();
     }
 
     /**
@@ -52,7 +76,7 @@ public class MenuPrincipal {
      * @return a lista de produtos
      */
     public List<Produto> getProdutos() {
-        return produtos;
+        return dados.getProdutos();
     }
 
     /**
@@ -70,8 +94,8 @@ public class MenuPrincipal {
             System.out.println("0. Sair");
             opcao = consola.lerInt("Opção: ", 0, 5);
             switch (opcao) {
-                case 1 -> new MenuClientes(consola, clientes).executar();
-                case 2 -> new MenuProdutos(consola, produtos).executar();
+                case 1 -> new MenuClientes(consola, getClientes()).executar();
+                case 2 -> new MenuProdutos(consola, getProdutos()).executar();
                 case 3 -> emDesenvolvimento("Stock");
                 case 4 -> emDesenvolvimento("Encomendas");
                 case 5 -> emDesenvolvimento("Relatórios");
