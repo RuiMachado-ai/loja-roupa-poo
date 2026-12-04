@@ -19,7 +19,7 @@ import java.io.ObjectOutputStream;
  * </p>
  *
  * @author Rui Machado
- * @version 1.0
+ * @version 1.1
  * @since 2026
  * @see DadosLoja
  */
@@ -105,8 +105,11 @@ public class Repositorio {
             throw new IOException("Não foi possível criar a pasta " + pasta);
         }
         File temporario = new File(ficheiro.getPath() + ".tmp");
-        try (ObjectOutputStream out = new ObjectOutputStream(
-                new BufferedOutputStream(new FileOutputStream(temporario)))) {
+        // O FileOutputStream é um recurso à parte: assim fecha sempre, mesmo que
+        // a criação do ObjectOutputStream falhe.
+        try (FileOutputStream ficheiroSaida = new FileOutputStream(temporario);
+                ObjectOutputStream out = new ObjectOutputStream(
+                        new BufferedOutputStream(ficheiroSaida))) {
             out.writeObject(dados);
         }
         if (ficheiro.exists() && !ficheiro.delete()) {
@@ -129,8 +132,12 @@ public class Repositorio {
         if (!existe()) {
             return new DadosLoja();
         }
-        try (ObjectInputStream in = new ObjectInputStream(
-                new BufferedInputStream(new FileInputStream(ficheiro)))) {
+        // O ObjectInputStream lê o cabeçalho logo no construtor e lança exceção se
+        // o ficheiro estiver estragado. Com o FileInputStream como recurso à parte,
+        // o ficheiro fica sempre fechado (importante no Windows).
+        try (FileInputStream ficheiroEntrada = new FileInputStream(ficheiro);
+                ObjectInputStream in = new ObjectInputStream(
+                        new BufferedInputStream(ficheiroEntrada))) {
             Object lido = in.readObject();
             if (lido instanceof DadosLoja dados) {
                 return dados;
