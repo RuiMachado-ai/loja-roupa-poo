@@ -15,7 +15,7 @@ import loja.produto.Produto;
  * </p>
  *
  * @author Rui Machado
- * @version 1.2
+ * @version 1.3
  * @since 2026
  */
 public class MenuPrincipal {
@@ -23,7 +23,7 @@ public class MenuPrincipal {
     /** Leitura de dados do teclado. */
     private final Consola consola;
 
-    /** Dados da loja (clientes, produtos...). */
+    /** Dados da loja (clientes, produtos, stock, encomendas...). */
     private final DadosLoja dados;
 
     /**
@@ -96,8 +96,8 @@ public class MenuPrincipal {
             switch (opcao) {
                 case 1 -> new MenuClientes(consola, getClientes()).executar();
                 case 2 -> new MenuProdutos(consola, getProdutos()).executar();
-                case 3 -> emDesenvolvimento("Stock");
-                case 4 -> emDesenvolvimento("Encomendas");
+                case 3 -> new MenuStock(consola, dados).executar();
+                case 4 -> new MenuEncomendas(consola, dados).executar();
                 case 5 -> emDesenvolvimento("Relatórios");
                 default -> System.out.println("Até à próxima!");
             }

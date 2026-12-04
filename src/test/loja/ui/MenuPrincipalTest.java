@@ -32,8 +32,14 @@ class MenuPrincipalTest {
     }
 
     @Test
-    void modulosEmDesenvolvimentoVoltamAoMenu() {
-        MenuPrincipal menu = new MenuPrincipal(consolaCom("3", "4", "5", "0"));
+    void menusDeStockEEncomendasVoltamAoMenuPrincipal() {
+        MenuPrincipal menu = new MenuPrincipal(consolaCom("3", "0", "4", "0", "0"));
+        assertDoesNotThrow(menu::executar);
+    }
+
+    @Test
+    void relatoriosAindaEmDesenvolvimentoVoltaAoMenu() {
+        MenuPrincipal menu = new MenuPrincipal(consolaCom("5", "0"));
         assertDoesNotThrow(menu::executar);
     }
 

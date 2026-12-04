@@ -6,30 +6,43 @@ import java.util.List;
 
 import loja.cliente.Cliente;
 import loja.produto.Produto;
+import loja.stock.Local;
+import loja.venda.Documento;
+import loja.venda.Encomenda;
 
 /**
  * Conjunto de todos os dados da loja que ficam guardados em ficheiro.
  * <p>
  * É um único objeto {@link Serializable}, por isso o {@link Repositorio}
- * guarda e carrega tudo de uma só vez. Quando houver mais dados para
- * guardar (encomendas, locais de stock...), acrescentam-se aqui as listas.
+ * guarda e carrega tudo de uma só vez. Tem também as pesquisas mais usadas
+ * pelos menus (produto por código, cliente por NIF...) e a numeração
+ * sequencial de encomendas e documentos.
  * </p>
  *
  * @author Rui Machado
- * @version 1.0
+ * @version 2.0
  * @since 2026
  * @see Repositorio
  */
 public class DadosLoja implements Serializable {
 
-    /** Identificador de versão para serialização. */
-    private static final long serialVersionUID = 1L;
+    /** Identificador de versão para serialização (2: acrescentou locais, encomendas e documentos). */
+    private static final long serialVersionUID = 2L;
 
     /** Clientes registados. */
     private final List<Cliente> clientes = new ArrayList<>();
 
     /** Produtos do catálogo. */
     private final List<Produto> produtos = new ArrayList<>();
+
+    /** Locais com stock (armazéns e lojas). */
+    private final List<Local> locais = new ArrayList<>();
+
+    /** Encomendas e vendas. */
+    private final List<Encomenda> encomendas = new ArrayList<>();
+
+    /** Faturas e talões emitidos. */
+    private final List<Documento> documentos = new ArrayList<>();
 
     /**
      * Obtém a lista de clientes (pode ser alterada diretamente).
@@ -50,21 +63,148 @@ public class DadosLoja implements Serializable {
     }
 
     /**
+     * Obtém a lista de locais de stock (pode ser alterada diretamente).
+     *
+     * @return a lista de locais
+     */
+    public List<Local> getLocais() {
+        return locais;
+    }
+
+    /**
+     * Obtém a lista de encomendas (pode ser alterada diretamente).
+     *
+     * @return a lista de encomendas
+     */
+    public List<Encomenda> getEncomendas() {
+        return encomendas;
+    }
+
+    /**
+     * Obtém a lista de documentos emitidos (pode ser alterada diretamente).
+     *
+     * @return a lista de faturas e talões
+     */
+    public List<Documento> getDocumentos() {
+        return documentos;
+    }
+
+    /**
+     * Procura um produto pelo código.
+     *
+     * @param codigo o código (não distingue maiúsculas)
+     * @return o produto, ou {@code null} se não existir
+     */
+    public Produto procurarProduto(String codigo) {
+        if (codigo == null) {
+            return null;
+        }
+        for (Produto p : produtos) {
+            if (p.getCodigo().equalsIgnoreCase(codigo.trim())) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Procura um cliente pelo NIF.
+     *
+     * @param nif o NIF
+     * @return o cliente, ou {@code null} se não existir
+     */
+    public Cliente procurarCliente(String nif) {
+        if (nif == null) {
+            return null;
+        }
+        for (Cliente c : clientes) {
+            if (c.getNif().equals(nif.trim())) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Procura um local de stock pelo código.
+     *
+     * @param codigo o código (não distingue maiúsculas)
+     * @return o local, ou {@code null} se não existir
+     */
+    public Local procurarLocal(String codigo) {
+        if (codigo == null) {
+            return null;
+        }
+        for (Local l : locais) {
+            if (l.getCodigo().equalsIgnoreCase(codigo.trim())) {
+                return l;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Procura uma encomenda pelo número.
+     *
+     * @param numero o número da encomenda
+     * @return a encomenda, ou {@code null} se não existir
+     */
+    public Encomenda procurarEncomenda(int numero) {
+        for (Encomenda e : encomendas) {
+            if (e.getNumero() == numero) {
+                return e;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Calcula o número da próxima encomenda.
+     *
+     * @return o maior número existente mais um (1 se não houver encomendas)
+     */
+    public int proximoNumeroEncomenda() {
+        int maior = 0;
+        for (Encomenda e : encomendas) {
+            maior = Math.max(maior, e.getNumero());
+        }
+        return maior + 1;
+    }
+
+    /**
+     * Calcula o número do próximo documento de uma série.
+     *
+     * @param serie a série (ex: "FT" ou "TL")
+     * @return o maior número existente nessa série mais um
+     */
+    public int proximoNumeroDocumento(String serie) {
+        int maior = 0;
+        for (Documento d : documentos) {
+            if (d.getSerie().equals(serie)) {
+                maior = Math.max(maior, d.getNumero());
+            }
+        }
+        return maior + 1;
+    }
+
+    /**
      * Indica se ainda não há nenhum dado registado.
      *
-     * @return {@code true} se não houver clientes nem produtos
+     * @return {@code true} se todas as listas estiverem vazias
      */
     public boolean estaVazio() {
-        return clientes.isEmpty() && produtos.isEmpty();
+        return clientes.isEmpty() && produtos.isEmpty() && locais.isEmpty()
+                && encomendas.isEmpty() && documentos.isEmpty();
     }
 
     /**
      * <b>OVERRIDING</b> - resumo do que está guardado.
      *
-     * @return o número de clientes e de produtos
+     * @return o número de clientes, produtos, locais e encomendas
      */
     @Override
     public String toString() {
-        return String.format("%d clientes, %d produtos", clientes.size(), produtos.size());
+        return String.format("%d clientes, %d produtos, %d locais, %d encomendas",
+                clientes.size(), produtos.size(), locais.size(), encomendas.size());
     }
 }

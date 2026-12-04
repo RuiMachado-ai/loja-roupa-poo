@@ -3,6 +3,7 @@ package loja.persistencia;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -17,6 +18,10 @@ import loja.produto.Categoria;
 import loja.produto.Colecao;
 import loja.produto.Estacao;
 import loja.produto.Produto;
+import loja.stock.LojaFisica;
+import loja.venda.Encomenda;
+import loja.venda.EstadoEncomenda;
+import loja.venda.Fatura;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -72,6 +77,31 @@ class RepositorioTest {
         Produto produto = carregado.getProdutos().get(0);
         assertTrue(produto instanceof Camisola);
         assertEquals(25.00, produto.calcularPrecoFinal(), 0.001);
+    }
+
+    @Test
+    void guardaStockEncomendasEDocumentos() throws IOException {
+        DadosLoja original = dadosExemplo();
+        Produto produto = original.getProdutos().get(0);
+        LojaFisica loja = new LojaFisica("LOJA-1", "Loja Covilhã", "Covilhã");
+        loja.adicionarStock(produto, 7);
+        original.getLocais().add(loja);
+        Encomenda encomenda = new Encomenda(1, original.getClientes().get(0));
+        encomenda.adicionarLinha(produto, 2);
+        encomenda.mudarEstado(EstadoEncomenda.PAGA);
+        original.getEncomendas().add(encomenda);
+        original.getDocumentos().add(new Fatura(1, encomenda));
+
+        Repositorio repositorio = new Repositorio(new File(pasta, "loja.dat"));
+        repositorio.guardar(original);
+        DadosLoja carregado = repositorio.carregar();
+
+        assertEquals(7, carregado.getLocais().get(0).getQuantidade("CAM-1"));
+        Encomenda lida = carregado.getEncomendas().get(0);
+        assertEquals(EstadoEncomenda.PAGA, lida.getEstado());
+        assertEquals(2, lida.getQuantidadeTotal());
+        assertSame(lida, carregado.getDocumentos().get(0).getEncomenda());
+        assertEquals(2, carregado.proximoNumeroEncomenda());
     }
 
     @Test
