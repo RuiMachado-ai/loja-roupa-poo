@@ -17,21 +17,27 @@ import loja.venda.Talao;
 /**
  * Menu de encomendas em modo texto: criar, pagar e acompanhar vendas.
  * <p>
- * Ao pagar, o stock sai do local escolhido e é emitido um documento:
- * <b>fatura</b> se a encomenda tiver cliente, <b>talão</b> se for
- * consumidor final. Os erros das regras de negócio são mostrados ao
- * utilizador e o menu continua.
+ * Ao pagar, o stock sai do local escolhido, é emitido um documento
+ * (<b>fatura</b> se a encomenda tiver cliente, <b>talão</b> se for
+ * consumidor final) e o cliente ganha pontos de fidelização (1 ponto por
+ * cada euro completo). Também mostra o histórico de compras de um cliente e
+ * dá acesso ao menu de entregas. Os erros das regras de negócio são
+ * mostrados ao utilizador e o menu continua.
  * </p>
  *
  * @author Rui Machado
- * @version 1.0
+ * @version 1.1
  * @since 2026
  * @see Encomenda
+ * @see MenuEntregas
  */
 public class MenuEncomendas {
 
     /** Quantidade máxima aceite por linha. */
     private static final int MAXIMO = 10_000;
+
+    /** Pontos de fidelização ganhos por cada euro completo gasto. */
+    private static final int PONTOS_POR_EURO = 1;
 
     /** Leitura de dados do teclado. */
     private final Consola consola;
@@ -63,8 +69,10 @@ public class MenuEncomendas {
             System.out.println("4. Adicionar produtos a uma encomenda");
             System.out.println("5. Pagar encomenda");
             System.out.println("6. Mudar estado");
+            System.out.println("7. Histórico de compras de um cliente");
+            System.out.println("8. Entregas");
             System.out.println("0. Voltar");
-            opcao = consola.lerInt("Opção: ", 0, 6);
+            opcao = consola.lerInt("Opção: ", 0, 8);
             try {
                 switch (opcao) {
                     case 1 -> novaEncomenda();
@@ -73,6 +81,8 @@ public class MenuEncomendas {
                     case 4 -> adicionarProdutos(pedirEncomenda());
                     case 5 -> pagar();
                     case 6 -> mudarEstado();
+                    case 7 -> historico();
+                    case 8 -> new MenuEntregas(consola, dados).executar();
                     default -> { }
                 }
             } catch (IllegalArgumentException | IllegalStateException e) {
@@ -151,8 +161,39 @@ public class MenuEncomendas {
     }
 
     /**
-     * Paga uma encomenda: verifica o stock, retira-o do local, muda o estado
-     * e emite a fatura ou o talão.
+     * Mostra o histórico de compras de um cliente: as encomendas dele, o
+     * número de compras pagas e o total gasto.
+     */
+    private void historico() {
+        String nif = consola.lerTexto("NIF do cliente: ");
+        Cliente cliente = dados.procurarCliente(nif);
+        if (cliente == null) {
+            throw new IllegalArgumentException("Cliente não encontrado: " + nif);
+        }
+        System.out.println(cliente);
+        int encontradas = 0;
+        int pagas = 0;
+        double total = 0;
+        for (Encomenda encomenda : dados.getEncomendas()) {
+            if (cliente.equals(encomenda.getCliente())) {
+                encontradas++;
+                System.out.println("  " + encomenda);
+                if (encomenda.getEstado().estaPaga()) {
+                    pagas++;
+                    total += encomenda.getTotal();
+                }
+            }
+        }
+        if (encontradas == 0) {
+            System.out.println("Ainda não tem compras.");
+            return;
+        }
+        System.out.printf("Compras pagas: %d | Total gasto: %.2f€%n", pagas, total);
+    }
+
+    /**
+     * Paga uma encomenda: verifica o stock, retira-o do local, muda o estado,
+     * emite a fatura ou o talão e dá pontos de fidelidade ao cliente.
      */
     private void pagar() {
         Encomenda encomenda = pedirEncomenda();
@@ -208,6 +249,26 @@ public class MenuEncomendas {
         dados.getDocumentos().add(documento);
         System.out.println("Encomenda paga.");
         documento.imprimir();
+        atribuirPontos(encomenda);
+    }
+
+    /**
+     * Dá pontos de fidelidade ao cliente da encomenda paga (1 ponto por cada
+     * euro completo). Consumidores finais não têm pontos.
+     *
+     * @param encomenda a encomenda acabada de pagar
+     */
+    private void atribuirPontos(Encomenda encomenda) {
+        Cliente cliente = encomenda.getCliente();
+        if (cliente == null) {
+            return;
+        }
+        int pontos = (int) Math.floor(encomenda.getTotal()) * PONTOS_POR_EURO;
+        if (pontos > 0) {
+            cliente.adicionarPontos(pontos);
+            System.out.printf("%s ganhou %d pontos (total %d, nível %s).%n", cliente.getNome(),
+                    pontos, cliente.getPontos(), cliente.getNivel());
+        }
     }
 
     /**

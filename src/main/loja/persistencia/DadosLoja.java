@@ -9,6 +9,7 @@ import loja.produto.Produto;
 import loja.stock.Local;
 import loja.venda.Documento;
 import loja.venda.Encomenda;
+import loja.venda.Entrega;
 
 /**
  * Conjunto de todos os dados da loja que ficam guardados em ficheiro.
@@ -20,14 +21,14 @@ import loja.venda.Encomenda;
  * </p>
  *
  * @author Rui Machado
- * @version 2.0
+ * @version 2.1
  * @since 2026
  * @see Repositorio
  */
 public class DadosLoja implements Serializable {
 
-    /** Identificador de versão para serialização (2: acrescentou locais, encomendas e documentos). */
-    private static final long serialVersionUID = 2L;
+    /** Identificador de versão para serialização (3: acrescentou as entregas). */
+    private static final long serialVersionUID = 3L;
 
     /** Clientes registados. */
     private final List<Cliente> clientes = new ArrayList<>();
@@ -43,6 +44,9 @@ public class DadosLoja implements Serializable {
 
     /** Faturas e talões emitidos. */
     private final List<Documento> documentos = new ArrayList<>();
+
+    /** Entregas ao domicílio. */
+    private final List<Entrega> entregas = new ArrayList<>();
 
     /**
      * Obtém a lista de clientes (pode ser alterada diretamente).
@@ -87,6 +91,15 @@ public class DadosLoja implements Serializable {
      */
     public List<Documento> getDocumentos() {
         return documentos;
+    }
+
+    /**
+     * Obtém a lista de entregas (pode ser alterada diretamente).
+     *
+     * @return a lista de entregas
+     */
+    public List<Entrega> getEntregas() {
+        return entregas;
     }
 
     /**
@@ -159,6 +172,21 @@ public class DadosLoja implements Serializable {
     }
 
     /**
+     * Procura a entrega de uma encomenda.
+     *
+     * @param numeroEncomenda o número da encomenda
+     * @return a entrega, ou {@code null} se a encomenda não tiver entrega planeada
+     */
+    public Entrega procurarEntrega(int numeroEncomenda) {
+        for (Entrega e : entregas) {
+            if (e.getEncomenda().getNumero() == numeroEncomenda) {
+                return e;
+            }
+        }
+        return null;
+    }
+
+    /**
      * Calcula o número da próxima encomenda.
      *
      * @return o maior número existente mais um (1 se não houver encomendas)
@@ -194,17 +222,17 @@ public class DadosLoja implements Serializable {
      */
     public boolean estaVazio() {
         return clientes.isEmpty() && produtos.isEmpty() && locais.isEmpty()
-                && encomendas.isEmpty() && documentos.isEmpty();
+                && encomendas.isEmpty() && documentos.isEmpty() && entregas.isEmpty();
     }
 
     /**
      * <b>OVERRIDING</b> - resumo do que está guardado.
      *
-     * @return o número de clientes, produtos, locais e encomendas
+     * @return o número de clientes, produtos, locais, encomendas e entregas
      */
     @Override
     public String toString() {
-        return String.format("%d clientes, %d produtos, %d locais, %d encomendas",
-                clientes.size(), produtos.size(), locais.size(), encomendas.size());
+        return String.format("%d clientes, %d produtos, %d locais, %d encomendas, %d entregas",
+                clientes.size(), produtos.size(), locais.size(), encomendas.size(), entregas.size());
     }
 }
